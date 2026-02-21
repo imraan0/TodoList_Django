@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>projetDjango</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+
+</head>
+<body>
+
+<div class="container mx-auto mt-5">
+    <header class="d-flex align-items-center gap-2 mb-5">
+        <img src="https://cdn-icons-png.flaticon.com/64/8476/8476676.png" alt="todoicon">
+        <h1 class="mb-0">Listes </h1>
+    </header>
+    <div class="row">
+        <div class="col-4">
+            <nav id="collections" class='list-group' role="tablist">
+                {% for collection in collections %}
+                    {% include 'tasks/collection.html' with collection=collection %}
+                {% endfor %}
+            </nav>
+
+            <form method="POST" class ="d-flex gap-2 mt-2">
+                {% csrf_token %}
+
+                <input type="text"
+                       name="collection_name"
+                       class="form-control"
+                       placeholder="collection..">
+                <button class ="btn btn-outline-success"
+                        hx-post="{% url 'add-collection' %}"
+                        hx-target="#collections"
+                        hx-swap="beforeend"
+                        type="submit">Ajouter
+                </button>
+            </form>
+        </div>
+
+        <section class="col-8">
+            <form method="POST" class ="d-flex gap-2">
+                {% csrf_token %}
+                <input type="text"
+                       name="task-description"
+                       class="form-control"
+                       placeholder="tâche..">
+                <button class ="btn btn-outline-success"
+                        hx-post="{% url 'add-task' %}"
+                        hx-target="#tasks"
+                        hx-vals="js:{collection : getCollectionFromURL()}"
+                        hx-swap="beforeend"
+                        type="submit">
+                    Ajouter
+                </button>
+            </form>
+
+            <section id="tasks-container" >
+                {% include 'tasks/tasks.html' with tasks=tasks collection=collection %}
+            </section>
+        </section>
+    </div>
+
+</div>
+
+<script> //alerte doublon
+document.body.addEventListener("htmx:responseError", function (evt) {
+    alert(evt.detail.xhr.responseText);
+})
+
+function getCollectionFromURL() {
+    let url = new URL(window.location.href);
+    let searchParams = url.searchParams;
+    return searchParams.get("collection");
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+</html>
